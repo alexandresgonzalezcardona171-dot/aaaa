@@ -1,0 +1,220 @@
+{
+  "titulo": "Mortalidad en incidentes de tránsito de Medellín (2015-2019)",
+  "fuente": "vias_incidentes_2015_2019.csv",
+  "resumen": {
+    "incidentes": 228627,
+    "con_muertos": 1236,
+    "pct_con_muertos": 0.54
+  },
+  "columnas": {
+    "fecha": "Día del incidente (AAAA-MM-DD)",
+    "anio": "Año",
+    "mes": "Mes 1-12",
+    "dia_semana": "Día de la semana",
+    "hora": "Hora 0-23, sin minutos",
+    "clase_incidente": "Tipo de incidente (6 clases)",
+    "gravedad": "Peor consecuencia: Con heridos, Solo daños, Con muertos. Equivale a hubo_muertos; no usar como predictor",
+    "lugar": "Tipo de vía (12 valores). 1.002 vacíos: en 2015-2018 vacío solo en incidentes con muertos (artefacto)",
+    "comuna": "Comuna o corregimiento (22). 16.925 'Sin información'",
+    "barrio": "Barrio (346). 17.102 vacíos",
+    "hubo_muertos": "SI/NO, variable objetivo. Cuenta incidentes, no personas"
+  },
+  "pct_muertos_por_clase": [
+    {
+      "clase": "Atropello",
+      "incidentes": 21201,
+      "con_muertos": 593,
+      "pct_con_muertos": 2.8,
+      "ic95_bajo": 2.58,
+      "ic95_alto": 3.03,
+      "pct_de_todas_las_muertes": 48.0
+    },
+    {
+      "clase": "Choque",
+      "incidentes": 153742,
+      "con_muertos": 576,
+      "pct_con_muertos": 0.37,
+      "ic95_bajo": 0.35,
+      "ic95_alto": 0.41,
+      "pct_de_todas_las_muertes": 46.6
+    },
+    {
+      "clase": "Caída de ocupante",
+      "incidentes": 20251,
+      "con_muertos": 55,
+      "pct_con_muertos": 0.27,
+      "ic95_bajo": 0.21,
+      "ic95_alto": 0.35,
+      "pct_de_todas_las_muertes": 4.4
+    },
+    {
+      "clase": "Otro",
+      "incidentes": 24997,
+      "con_muertos": 7,
+      "pct_con_muertos": 0.03,
+      "ic95_bajo": 0.01,
+      "ic95_alto": 0.06,
+      "pct_de_todas_las_muertes": 0.6
+    },
+    {
+      "clase": "Volcamiento",
+      "incidentes": 8407,
+      "con_muertos": 4,
+      "pct_con_muertos": 0.05,
+      "ic95_bajo": 0.02,
+      "ic95_alto": 0.12,
+      "pct_de_todas_las_muertes": 0.3
+    },
+    {
+      "clase": "Incendio",
+      "incidentes": 29,
+      "con_muertos": 1,
+      "pct_con_muertos": 3.45,
+      "ic95_bajo": 0.61,
+      "ic95_alto": 17.18,
+      "pct_de_todas_las_muertes": 0.1
+    }
+  ],
+  "modelo": {
+    "tipo": "Regresión logística (scikit-learn, C=1.0, one-hot)",
+    "predictores": [
+      "clase_incidente",
+      "franja horaria de 4 h",
+      "comuna"
+    ],
+    "script": "analisis/modelo_muertos.py",
+    "evaluacion": [
+      {
+        "modelo": "Solo clase (línea base)",
+        "datos": "Entrena 2015-2018, prueba 2019",
+        "auc": 0.709
+      },
+      {
+        "modelo": "Clase + franja + comuna",
+        "datos": "Entrena 2015-2018, prueba 2019",
+        "auc": 0.74
+      },
+      {
+        "modelo": "Clase + franja + comuna",
+        "datos": "Solo 2019, validación cruzada 5",
+        "auc": 0.748
+      },
+      {
+        "modelo": "Clase + franja + comuna + tipo de vía",
+        "datos": "Solo 2019, validación cruzada 5",
+        "auc": 0.765
+      }
+    ],
+    "decil_mas_riesgoso_2019": {
+      "muertes_capturadas": 101,
+      "muertes_totales": 234,
+      "prob_predicha_pct": 2.77,
+      "tasa_real_pct": 2.21
+    },
+    "escenarios": [
+      {
+        "clase": "Atropello",
+        "franja": "20-23",
+        "comuna": "Corregimiento de San Antonio de Prado",
+        "prob_muertos_pct": 9.38
+      },
+      {
+        "clase": "Atropello",
+        "franja": "00-03",
+        "comuna": "La Candelaria",
+        "prob_muertos_pct": 5.55
+      },
+      {
+        "clase": "Atropello",
+        "franja": "12-15",
+        "comuna": "La Candelaria",
+        "prob_muertos_pct": 2.42
+      },
+      {
+        "clase": "Choque",
+        "franja": "00-03",
+        "comuna": "La Candelaria",
+        "prob_muertos_pct": 0.76
+      },
+      {
+        "clase": "Choque",
+        "franja": "12-15",
+        "comuna": "La Candelaria",
+        "prob_muertos_pct": 0.32
+      },
+      {
+        "clase": "Choque",
+        "franja": "12-15",
+        "comuna": "El Poblado",
+        "prob_muertos_pct": 0.23
+      }
+    ],
+    "advertencias": [
+      "Incendio (1 muerte en 29), Volcamiento (4) y Otro (7) tienen muy pocos eventos",
+      "La columna lugar no se usa en 2015-2018 por el artefacto de vacíos",
+      "Asociaciones, no causas"
+    ]
+  },
+  "conclusiones": [
+    {
+      "persona": "Analista de seguridad vial",
+      "conclusion": "El atropello es la clase de incidente más letal.",
+      "veredicto": "Respaldada",
+      "evidencia": "2,80 % vs 0,37 % en choques; intervalos 95 % no se tocan",
+      "falta_verificar": [
+        "Cuenta incidentes, no personas",
+        "Sin datos de la víctima"
+      ]
+    },
+    {
+      "persona": "Secretario de movilidad",
+      "conclusion": "La mayoría de las muertes está en choques.",
+      "veredicto": "Falsa como está escrita",
+      "evidencia": "576 incidentes con muertos en choques (47 %) vs 593 en atropellos (48 %)",
+      "falta_verificar": [
+        "Distinguir volumen de tasa"
+      ]
+    },
+    {
+      "persona": "Periodista",
+      "conclusion": "De noche un incidente tiene más del doble de probabilidad de ser mortal.",
+      "veredicto": "Respaldada (como asociación)",
+      "evidencia": "1,08 % entre 21 y 4 h vs 0,45 %; se mantiene dentro de cada clase y sin 'Solo daños' (1,70 % vs 0,84 %)",
+      "falta_verificar": [
+        "Causas: velocidad, alcohol, iluminación",
+        "Posible subregistro de incidentes leves de noche"
+      ]
+    },
+    {
+      "persona": "Vocero de la Alcaldía",
+      "conclusion": "Las vías son cada vez más seguras.",
+      "veredicto": "Parcial",
+      "evidencia": "Incidentes con muertos 266 (2015) a 234 (2019); tasa 0,58 % a 0,51 %",
+      "falta_verificar": [
+        "Solo 5 años; 2018 y 2019 casi iguales",
+        "Cambio de registro en 2019",
+        "Medir por exposición (habitantes, vehículos, km)",
+        "Contar personas, no incidentes"
+      ]
+    },
+    {
+      "persona": "Líder comunitario rural",
+      "conclusion": "En los corregimientos los incidentes son mucho más mortales.",
+      "veredicto": "Parcial",
+      "evidencia": "1,47 % vs 0,51 % urbano; sin 'Solo daños' 2,29 % vs 0,93 %",
+      "falta_verificar": [
+        "Solo 96 incidentes con muertos; Palmitas tiene 16 incidentes",
+        "Posible subregistro rural de incidentes leves",
+        "Tipo de vía (carreteras de alta velocidad)"
+      ]
+    }
+  ],
+  "verificaciones_generales": [
+    "Tasa o conteo: decir cuál se usa",
+    "Tamaño de muestra e intervalos de confianza",
+    "Datos faltantes y artefactos (lugar, comuna 'Sin información', barrio)",
+    "Se cuentan incidentes, no personas",
+    "Subregistro desigual de 'Solo daños'",
+    "Causalidad: los datos muestran dónde y cuándo, no por qué"
+  ]
+}

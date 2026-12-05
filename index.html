@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatorio de Accidentalidad Vial</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#0B1020;--pn:#151D31;--pn2:#1b2540;--bl:#2979FF;--tq:#00D4C7;--am:#FFC857;--or:#FF8A3D;--rd:#FF4757;--tx:#EEF2FF;--mu:#97a3c4;--ln:#ffffff14}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16254d55,transparent),var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+h1{font-size:clamp(20px,3vw,30px);letter-spacing:.12em;margin:0}h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:0 0 8px;color:var(--mu);font-weight:600}
+.wrap{max-width:1400px;margin:0 auto;padding:0 18px}
+#load{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{max-width:620px;width:100%;background:var(--pn);border:1px dashed #2979FF88;border-radius:20px;padding:36px;text-align:center;box-shadow:0 20px 60px #0008}
+.lbox p{color:var(--mu)}#loadmsg.err{color:var(--rd)}
+.btn{background:var(--bl);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;transition:.2s}.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn.g{background:var(--pn2);color:var(--tx);border:1px solid var(--ln)}
+header{padding:26px 0 8px}header .sub{color:var(--mu);margin:4px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:5px 13px;font-size:12px;color:var(--mu)}.chip b{color:var(--tx)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}nav a{color:var(--mu);text-decoration:none;font-size:12px;padding:4px 10px;border-radius:8px;background:#ffffff08}nav a:hover{color:#fff;background:#2979FF44}
+#filters{position:sticky;top:0;z-index:20;background:#0B1020ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding:10px 0;margin-top:12px}
+#filters .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;font-size:11px;color:var(--mu);gap:3px}
+select,input{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;font:inherit;min-width:130px;max-width:230px}
+select:focus,input:focus{outline:1px solid var(--bl)}
+section{margin:30px 0}section>p.note,.note{color:var(--mu);font-size:12px;margin:2px 0 12px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;box-shadow:0 8px 24px #0004;transition:.25s;min-width:0}
+.card:hover{border-color:#2979FF66;transform:translateY(-2px)}
+.kpi{border-left:4px solid var(--c,var(--bl))}.kpi small{color:var(--mu);display:block}.kpi b{font-size:clamp(20px,2.2vw,28px);display:block;margin:2px 0;word-break:break-word}.kpi em{font-style:normal;font-size:11px;color:var(--mu)}
+.cw{position:relative;height:300px}
+.nd{color:var(--mu);font-style:italic}
+.tw{overflow:auto;max-height:520px;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--pn2);text-align:left;padding:8px;cursor:pointer;white-space:nowrap;font-size:12px;color:var(--mu)}th:hover{color:#fff}
+td{padding:7px 8px;border-bottom:1px solid var(--ln)}tr:hover td{background:#ffffff06}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:8px;color:var(--mu);font-size:12px}.pager button{background:var(--pn2);border:1px solid var(--ln);color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+.search{margin-bottom:8px;width:100%;max-width:none}
+.rk{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:13px}.rk i{grid-column:2/4;height:5px;border-radius:4px;background:linear-gradient(90deg,var(--bl),var(--tq))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tile{border-radius:12px;padding:10px;color:#0B1020;cursor:pointer;min-height:74px;transition:.2s;font-size:11px;font-weight:600}.tile:hover{transform:scale(1.05)}.tile.sel{outline:3px solid #fff}.tile b{display:block;font-size:17px}
+.leg{height:10px;border-radius:6px;background:linear-gradient(90deg,#2979FF,#00D4C7,#FFC857,#FF8A3D,#FF4757);margin:10px 0 2px}.legl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
+#c3d{height:480px;border-radius:14px;background:#0a0f1d;position:relative;overflow:hidden;cursor:grab}#c3d canvas{display:block}
+#tip{position:fixed;pointer-events:none;background:#000c;border:1px solid var(--ln);padding:5px 9px;border-radius:8px;font-size:12px;z-index:50}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:14px;margin-bottom:10px}summary{cursor:pointer;padding:13px 16px;font-weight:600;display:flex;justify-content:space-between;gap:10px}summary span{color:var(--mu);font-weight:400;font-size:12px}
+details>div{padding:0 16px 14px;color:#cdd5ec}details p{margin:8px 0}details li{margin:3px 0}
+.warn{background:#FFC85718;border:1px solid #FFC85755;color:var(--am);border-radius:10px;padding:8px 12px;font-size:12px}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+</style></head><body>
+
+<!-- Pantalla inicial: carga del JSON -->
+<div id="load"><div class="lbox">
+<h1 style="font-size:22px">OBSERVATORIO DE ACCIDENTALIDAD VIAL</h1>
+<p>Carga el archivo de datos (JSON o JSON Lines, un objeto por línea). Todo el análisis se calcula localmente en tu navegador a partir de los registros reales; no se incrustan datos de ejemplo.</p>
+<input type="file" id="file" accept=".json,.jsonl,.ndjson,.txt" hidden>
+<button class="btn" onclick="file.click()">Seleccionar archivo JSON</button>
+<p style="font-size:12px">…o arrástralo y suéltalo aquí</p>
+<p id="loadmsg"></p></div></div>
+
+<div id="app" hidden>
+<div class="wrap"><header>
+<h1>OBSERVATORIO DE ACCIDENTALIDAD VIAL</h1>
+<div class="sub">Sistema de análisis y visualización de siniestralidad vial</div>
+<div class="chips" id="chips"></div>
+<nav><a href="#kpi">Indicadores</a><a href="#s-cls">Tipo de accidente</a><a href="#s-com">Comunas</a><a href="#s-bar">Barrios</a><a href="#s-map">Mini mapa</a><a href="#s-3d">3D</a><a href="#s-fat">Fallecidos</a><a href="#s-gen">Tabla general</a><a href="#s-ana">Análisis automático</a><a href="#" onclick="location.reload();return false">Cargar otro archivo</a></nav>
+</header></div>
+
+<div id="filters"><div class="wrap">
+<label>Comuna<select id="fCom"></select></label>
+<label>Barrio<select id="fBar"></select></label>
+<label>Tipo de accidente<select id="fCls"></select></label>
+<label>Fallecidos<select id="fFat"><option value="">Todos</option><option value="1">Con fallecidos (SI)</option><option value="0">Cero fallecidos registrados (NO)</option><option value="2">Estado desconocido</option><option value="3">Dato no disponible</option></select></label>
+<label>Fecha desde<input type="date" id="fD1"></label>
+<label>Fecha hasta<input type="date" id="fD2"></label>
+<button class="btn g" id="fClear">Limpiar filtros</button>
+<span class="note" id="fInfo" style="margin:0 0 6px"></span>
+</div></div>
+
+<div class="wrap">
+<section id="kpi"><div class="grid g4" id="kpis"></div></section>
+
+<section id="s-cls"><h2>Clasificación por tipo de accidente</h2>
+<p class="note" id="nCls"></p>
+<div class="grid g3"><div class="card"><h3>Accidentes por tipo</h3><div class="cw"><canvas id="chCls"></canvas></div></div>
+<div class="card"><h3>Distribución porcentual</h3><div class="cw"><canvas id="chClsP"></canvas></div></div>
+<div class="card"><h3>Ranking</h3><div id="rkCls"></div></div></div></section>
+
+<section id="s-com"><h2>Accidentalidad por comuna</h2>
+<p class="note" id="nCom"></p>
+<div class="grid g2"><div class="card"><h3>Accidentes por comuna</h3><div class="cw" id="chComW"><canvas id="chCom"></canvas></div></div>
+<div class="grid" style="gap:14px"><div class="card"><h3>Participación (top 8 + resto agrupado)</h3><div class="cw"><canvas id="chComP"></canvas></div></div></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Comparativo: % de accidentes con fallecidos</h3><div class="cw" id="chRateW"><canvas id="chRate"></canvas></div></div>
+<div class="card"><h3>Ranking de comunas (clic en encabezados para ordenar)</h3><div id="tCom"></div></div></div></section>
+
+<section id="s-bar"><h2>Accidentalidad por barrio</h2>
+<p class="note" id="nBar"></p>
+<div class="grid g2"><div class="card"><h3>Top 15 barrios</h3><div class="cw" style="height:420px"><canvas id="chBar"></canvas></div></div>
+<div class="card"><label style="margin-bottom:8px">Filtrar por comuna (módulo)<select id="bCom" style="max-width:none"></select></label><div id="tBar"></div></div></div></section>
+
+<section id="s-map"><h2>Mini mapa por comuna</h2>
+<p class="warn">Mosaico esquemático ordenado alfabéticamente. NO es cartografía: el JSON no contiene coordenadas ni límites geográficos, por lo que no se muestra posición real. El color indica la concentración de accidentes.</p>
+<div class="grid g2" style="margin-top:12px"><div class="card"><div class="tiles" id="tiles"></div><div class="leg"></div><div class="legl"><span id="lg0"></span><span id="lg1"></span></div></div>
+<div class="card" id="mapInfo"></div></div></section>
+
+<section id="s-3d"><h2>Dashboard 3D</h2>
+<p class="warn">Disposición tridimensional esquemática (ordenada por número de accidentes). La posición no representa ubicación geográfica; la altura es proporcional al número de accidentes. Arrastra para rotar, rueda para zoom, clic para seleccionar.</p>
+<div class="grid g2" style="margin-top:12px;grid-template-columns:2fr 1fr"><div id="c3d"></div><div class="card" id="info3d"></div></div></section>
+
+<section id="s-fat"><h2>Análisis de fallecidos</h2>
+<p class="note" id="nFat"></p>
+<div class="grid g4" id="fatK"></div>
+<div class="grid g3" style="margin-top:14px"><div class="card"><h3>Con fallecidos por comuna (top 12)</h3><div class="cw"><canvas id="chFC"></canvas></div></div>
+<div class="card"><h3>Con fallecidos por tipo de accidente</h3><div class="cw"><canvas id="chFK"></canvas></div></div>
+<div class="card"><h3>Con fallecidos por barrio (top 10)</h3><div id="rkFB"></div></div></div></section>
+
+<section id="s-gen"><h2>Registros originales</h2>
+<p class="note" id="nGen"></p><div class="card"><div id="tGen"></div></div></section>
+
+<section id="s-ana"><h2>Análisis automático por comuna</h2>
+<p class="note">Texto generado con reglas estadísticas sobre el universo filtrado. Describe cantidades; no atribuye causas ni califica peligrosidad.</p>
+<div id="ana"></div></section>
+</div></div>
+<div id="tip" hidden></div>
+
+<script>
+/* ============ Utilidades ============ */
+const $=s=>document.querySelector(s),fmt=n=>Number(n).toLocaleString('es-CO'),
+ fp=v=>v==null||!isFinite(v)?'No disponible':v.toFixed(1).replace('.',',')+'%',
+ pct=(a,b)=>b>0?a/b*100:null,ND='Sin información disponible',
+ esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+ txt=v=>v==null?ND:String(v),disp=v=>v==null?'<span class="nd">'+ND+'</span>':esc(v),
+ isUnk=v=>v==null||/^sin\s+informaci[oó]n$/i.test(String(v).trim()),
+ tick=()=>new Promise(r=>setTimeout(r,0));
+const PAL=['#2979FF','#00D4C7','#FFC857','#FF8A3D','#FF4757','#9B7BFF','#4FD1A5','#5AA9FF','#F78FB3'],
+ STOPS=['#2979FF','#00D4C7','#FFC857','#FF8A3D','#FF4757'];
+function heat(t){t=Math.max(0,Math.min(1,t))*4;const i=Math.min(3,Math.floor(t)),f=t-i,h=s=>[1,3,5].map(k=>parseInt(s.substr(k,2),16)),A=h(STOPS[i]),B=h(STOPS[i+1]);return 'rgb('+A.map((v,k)=>Math.round(v+(B[k]-v)*f)).join()+')'}
+let DB=null,S=null,SEL=null,F={com:'',bar:'',cls:'',fat:'',d1:'',d2:''};
+const FATL=['Cero fallecidos registrados (NO)','Con fallecidos (SI)','Estado desconocido','Dato no disponible'];
+
+/* ============ Carga del archivo ============ */
+const file=$('#file');file.onchange=()=>file.files[0]&&loadFile(file.files[0]);
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])}));
+async function loadFile(f){
+ const m=$('#loadmsg');m.className='';m.textContent='Leyendo archivo…';
+ try{
+  const t=(await f.text()).trim();let rows=[],bad=0;
+  if(t[0]==='['){rows=JSON.parse(t)}else{ // JSON Lines: una línea = un registro
+   const L=t.split('\n');
+   for(let i=0;i<L.length;i++){const s=L[i].trim();if(!s)continue;try{const o=JSON.parse(s);o&&typeof o==='object'&&!Array.isArray(o)?rows.push(o):bad++}catch(e){bad++}
+    if(i%30000===0){m.textContent='Procesando línea '+fmt(i)+' de '+fmt(L.length)+'…';await tick()}}
+   if(rows.length===1){const a=Object.values(rows[0]).find(Array.isArray);if(a)rows=a}}
+  rows=rows.filter(r=>r&&typeof r==='object');
+  if(!rows.length)throw new Error('No se encontraron registros válidos en el archivo.');
+  m.textContent='Indexando '+fmt(rows.length)+' registros…';await tick();
+  build(rows,bad,f.name);
+ }catch(e){m.className='err';m.textContent='Error al leer el JSON: '+e.message}
+}
+
+/* Codificación columnar con diccionarios: conserva el valor original de cada campo */
+function build(rows,bad,name){
+ const n=rows.length,ks=new Set();rows.forEach(r=>{for(const k in r)ks.add(k)});
+ const cols=[...ks],D={},C={};
+ cols.forEach(k=>{const m=new Map(),d=[],a=new Int32Array(n);
+  for(let i=0;i<n;i++){let v=rows[i][k];if(v===undefined||v===null||v==='')v=null;
+   const key=v===null?'\0':typeof v+':'+v;let j=m.get(key);if(j===undefined){j=d.length;d.push(v);m.set(key,j)}a[i]=j}
+  D[k]=d;C[k]=a});
+ // Roles de campos conocidos; si faltan, la columna sintética es "sin información disponible"
+ const ROLE={fec:'fecha',com:'comuna',bar:'barrio',cls:'clase_incidente',mue:'hubo_muertos',lug:'lugar',yr:'anio'},has={},A={},V={};
+ for(const r in ROLE){has[r]=cols.includes(ROLE[r]);A[r]=has[r]?C[ROLE[r]]:new Int32Array(n);V[r]=has[r]?D[ROLE[r]]:[null]}
+ // Barrio = par (comuna, barrio): 10 barrios aparecen en más de una comuna
+ const pm=new Map(),P=[];A.pair=new Int32Array(n);
+ for(let i=0;i<n;i++){const k=A.com[i]*1e6+A.bar[i];let j=pm.get(k);if(j===undefined){j=P.length;P.push([A.com[i],A.bar[i]]);pm.set(k,j)}A.pair[i]=j}
+ // Estado de fallecidos: 1=SI, 0=NO, 2=valor desconocido, 3=dato ausente
+ const FC=V.mue.map(v=>v==null?3:/^s[ií]$/i.test(String(v).trim())?1:/^no$/i.test(String(v).trim())?0:2);
+ const UC=V.com.map(isUnk),UB=V.bar.map(isUnk),UL=V.lug.map(isUnk);
+ // Registros con información incompleta (global)
+ let inc=0;for(let i=0;i<n;i++)if(UC[A.com[i]]||UB[A.bar[i]]||UL[A.lug[i]]||FC[A.mue[i]]>1)inc++;
+ let mn=null,mx=null;if(has.fec)V.fec.forEach(v=>{if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)){if(!mn||v<mn)mn=v;if(!mx||v>mx)mx=v}});
+ // Rank de ordenamiento por columna y texto en minúsculas para búsqueda
+ const col=new Intl.Collator('es',{numeric:true}),RK={},DL={};
+ cols.forEach(k=>{const d=D[k],o=d.map((_,i)=>i).sort((a,b)=>d[a]==null?1:d[b]==null?-1:typeof d[a]==='number'&&typeof d[b]==='number'?d[a]-d[b]:col.compare(String(d[a]),String(d[b])));
+  const r=new Int32Array(d.length);o.forEach((j,p)=>r[j]=p);RK[k]=r;DL[k]=d.map(v=>v==null?ND.toLowerCase():String(v).toLowerCase())});
+ DB={n,cols,C,D,A,V,P,FC,UC,UB,UL,has,RK,DL,name,bad,inc,mn,mx};
+ initUI();$('#load').hidden=true;$('#app').hidden=false;refresh();
+}
+
+/* ============ Filtros ============ */
+function opts(el,list,first){el.innerHTML='<option value="">'+first+'</option>'+list.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}
+const byName=(a,b)=>a[1].localeCompare(b[1],'es');
+function barOpts(){const c=F.com===''?-1:+F.com;opts($('#fBar'),DB.P.map((p,i)=>[i,txt(DB.V.bar[p[1]])+' — '+txt(DB.V.com[p[0]])]).filter((o,i)=>!DB.UB[DB.P[i][1]]&&(c<0||DB.P[i][0]===c)).sort(byName),'Todos')}
+function initUI(){
+ const V=DB.V,cl=V.com.map((v,i)=>[i,txt(v)]).sort(byName);
+ opts($('#fCom'),cl,'Todas');opts($('#bCom'),cl,'Todas');
+ opts($('#fCls'),V.cls.map((v,i)=>[i,txt(v)]).sort(byName),'Todos');barOpts();
+ if(DB.has.fec){$('#fD1').min=$('#fD2').min=DB.mn||'';$('#fD1').max=$('#fD2').max=DB.mx||''}else{$('#fD1').disabled=$('#fD2').disabled=true}
+ const map={fCom:'com',fBar:'bar',fCls:'cls',fFat:'fat',fD1:'d1',fD2:'d2'};
+ for(const id in map)$('#'+id).onchange=e=>{F[map[id]]=e.target.value;if(id==='fCom'){F.bar='';barOpts()}refresh()};
+ $('#fClear').onclick=()=>{F={com:'',bar:'',cls:'',fat:'',d1:'',d2:''};for(const id in map)$('#'+id).value='';barOpts();refresh()};
+ // Tablas interactivas
+ tCom=Table('#tCom',[
+  {l:'#',v:(r,i)=>r.rank,s:r=>r.rank},{l:'Comuna',v:r=>esc(r.name),s:r=>r.name},{l:'Accidentes',v:r=>fmt(r.n),s:r=>r.n},
+  {l:'% del total',v:r=>fp(r.share),s:r=>r.share},{l:'Con fallec.',v:r=>fmt(r.f),s:r=>r.f},{l:'% fallec.*',v:r=>fp(r.rate),s:r=>r.rate??-1},
+  {l:'Tipo frecuente',v:r=>esc(r.top),s:r=>r.top},{l:'Barrio principal',v:r=>esc(r.tb),s:r=>r.tb}],30,(r,q)=>r.name.toLowerCase().includes(q),false);
+ tBar=Table('#tBar',[
+  {l:'#',v:r=>r.rank,s:r=>r.rank},{l:'Barrio',v:r=>esc(r.name),s:r=>r.name},{l:'Comuna',v:r=>esc(r.com),s:r=>r.com},{l:'Accidentes',v:r=>fmt(r.n),s:r=>r.n},
+  {l:'% universo',v:r=>fp(r.share),s:r=>r.share},{l:'Con fallec.',v:r=>fmt(r.f),s:r=>r.f},{l:'Tipo predominante',v:r=>esc(r.top),s:r=>r.top}],12,(r,q)=>(r.name+' '+r.com).toLowerCase().includes(q),true);
+ $('#bCom').onchange=renderBar;
+ tGen=Table('#tGen',DB.cols.map(k=>({l:k,v:r=>disp(DB.D[k][DB.C[k][r]]),s:r=>DB.RK[k][DB.C[k][r]]})),25,(r,q)=>DB.cols.some(k=>DB.DL[k][DB.C[k][r]].includes(q)),true);
+}
+
+/* ============ Tabla genérica (búsqueda, orden, paginación) ============ */
+function Table(id,cols,ps,match,search){
+ const root=$(id),s={k:-1,d:1,p:0,q:'',rows:[]};
+ root.innerHTML=(search?'<input class="search" placeholder="Buscar…">':'')+'<div class="tw"><table><thead><tr>'+cols.map((c,i)=>`<th data-i="${i}">${c.l}<i></i></th>`).join('')+'</tr></thead><tbody></tbody></table></div><div class="pager"><button data-d="-1">‹</button><span></span><button data-d="1">›</button></div>';
+ const tb=root.querySelector('tbody'),sp=root.querySelector('.pager span');
+ function draw(){
+  let v=s.rows;if(s.q){const q=s.q.toLowerCase();v=v.filter(r=>match(r,q))}
+  if(s.k>=0){const c=cols[s.k];v=v.slice().sort((a,b)=>{const x=c.s(a),y=c.s(b);return (typeof x==='string'?x.localeCompare(y,'es'):x<y?-1:x>y?1:0)*s.d})}
+  const pages=Math.max(1,Math.ceil(v.length/ps));s.p=Math.min(s.p,pages-1);
+  tb.innerHTML=v.slice(s.p*ps,s.p*ps+ps).map(r=>'<tr>'+cols.map(c=>'<td>'+c.v(r)+'</td>').join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="nd">Sin registros para los filtros actuales</td></tr>`;
+  sp.textContent=`Página ${s.p+1} de ${pages} · ${fmt(v.length)} filas`;
+  root.querySelectorAll('th i').forEach((e,i)=>e.textContent=i===s.k?(s.d>0?' ▲':' ▼'):'');
+ }
+ root.onclick=e=>{const th=e.target.closest('th'),b=e.target.closest('button[data-d]');
+  if(th){const i=+th.dataset.i;if(s.k!==i){s.k=i;s.d=1}else if(s.d>0)s.d=-1;else s.k=-1;s.p=0;draw()}
+  if(b){s.p=Math.max(0,s.p+ +b.dataset.d);draw()}};
+ let tm;const inp=root.querySelector('input');if(inp)inp.oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{s.q=e.target.value.trim();s.p=0;draw()},250)};
+ return{set(rows){s.rows=rows;s.p=0;draw()}};
+}
+let tCom,tBar,tGen;
+
+/* ============ Cálculo del universo filtrado ============ */
+function topOf(arr,off,NK){let b=-1,m=0;for(let k=0;k<NK;k++)if(arr[off+k]>m&&DB.V.cls[k]!=null){m=arr[off+k];b=k}return b<0?null:[b,m]}
+function compute(){
+ const {n,A,FC,P,V,UC,UB}=DB,NC=V.com.length,NK=V.cls.length,NP=P.length,NY=DB.has.yr?V.yr.length:0;
+ const fc=F.com===''?-1:+F.com,fb=F.bar===''?-1:+F.bar,fk=F.cls===''?-1:+F.cls,ff=F.fat===''?-1:+F.fat;
+ const okD=DB.has.fec&&(F.d1||F.d2)?V.fec.map(v=>typeof v==='string'&&(!F.d1||v>=F.d1)&&(!F.d2||v<=F.d2)):null;
+ const X={idx:new Int32Array(n),t:0,fc:[0,0,0,0],com:new Int32Array(NC),comF:new Int32Array(NC),comK:new Int32Array(NC),comCls:new Int32Array(NC*NK),cls:new Int32Array(NK),clsF:new Int32Array(NK),pr:new Int32Array(NP),prF:new Int32Array(NP),prCls:new Int32Array(NP*NK),comYr:new Int32Array(NC*Math.max(NY,1))};
+ for(let i=0;i<n;i++){const c=A.com[i],p=A.pair[i],k=A.cls[i],f=FC[A.mue[i]];
+  if((fc>=0&&c!==fc)||(fb>=0&&p!==fb)||(fk>=0&&k!==fk)||(ff>=0&&f!==ff)||(okD&&!okD[A.fec[i]]))continue;
+  X.idx[X.t++]=i;X.fc[f]++;X.com[c]++;X.cls[k]++;X.pr[p]++;X.comCls[c*NK+k]++;X.prCls[p*NK+k]++;
+  if(f===1){X.comF[c]++;X.clsF[k]++;X.prF[p]++}if(f<2)X.comK[c]++;if(NY)X.comYr[c*NY+A.yr[i]]++}
+ X.known=X.fc[0]+X.fc[1];X.NK=NK;X.NY=NY;
+ // Barrios identificados (par comuna-barrio) y ranking con empates
+ X.bars=[];for(let p=0;p<NP;p++)if(X.pr[p]>0&&!UB[P[p][1]]){const tc=topOf(X.prCls,p*NK,NK);
+  X.bars.push({p,ci:P[p][0],name:txt(V.bar[P[p][1]]),com:UC[P[p][0]]?'Sin comuna identificada':txt(V.com[P[p][0]]),n:X.pr[p],f:X.prF[p],share:pct(X.pr[p],X.t),top:tc?txt(V.cls[tc[0]]):ND})}
+ X.bars.sort((a,b)=>b.n-a.n);X.bars.forEach((b,i)=>b.rank=i&&X.bars[i-1].n===b.n?X.bars[i-1].rank:i+1);
+ X.brsBy=new Map();X.bars.forEach(b=>{if(!UC[b.ci]){(X.brsBy.get(b.ci)||X.brsBy.set(b.ci,[]).get(b.ci)).push(b)}});
+ // Comunas identificadas (las "Sin información" no se asignan a ninguna)
+ X.coms=[];X.unkCom=0;
+ for(let c=0;c<NC;c++){if(X.com[c]===0)continue;if(UC[c]){X.unkCom+=X.com[c];continue}
+  const tc=topOf(X.comCls,c*NK,NK),bl=X.brsBy.get(c);
+  X.coms.push({i:c,name:txt(V.com[c]),n:X.com[c],f:X.comF[c],k:X.comK[c],share:pct(X.com[c],X.t),rate:pct(X.comF[c],X.comK[c]),top:tc?txt(V.cls[tc[0]]):ND,tb:bl?bl[0].name:ND})}
+ X.coms.sort((a,b)=>b.n-a.n);X.coms.forEach((c,i)=>c.rank=i&&X.coms[i-1].n===c.n?X.coms[i-1].rank:i+1);
+ X.idTot=X.coms.reduce((s,c)=>s+c.n,0);
+ return X;
+}
+
+/* ============ Gráficos ============ */
+const CH={};Chart.defaults.color='#97a3c4';Chart.defaults.font.family='system-ui,sans-serif';
+function chart(id,type,labels,data,o={}){
+ if(CH[id])CH[id].destroy();const dn=type==='doughnut',ax={ticks:{color:'#97a3c4'},grid:{color:'#ffffff0d'}};
+ CH[id]=new Chart($('#'+id),{type,data:{labels,datasets:[{data,backgroundColor:o.colors||labels.map((_,i)=>PAL[i%PAL.length]),borderWidth:0,borderRadius:dn?0:4}]},
+  options:{indexAxis:o.h?'y':'x',responsive:true,maintainAspectRatio:false,animation:{duration:600},
+   plugins:{legend:{display:dn,position:'right',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>o.pv?' '+c.raw.toFixed(1)+'%':' '+fmt(c.raw)+(o.total?' ('+fp(c.raw/o.total*100)+')':'')}}},
+   scales:dn?{}:{x:ax,y:ax}}});
+}
+function sizeW(id,n){$('#'+id).style.height=Math.max(240,n*22+40)+'px'}
+function rankList(items,mx){return items.map((it,i)=>`<div class="rk"><span>${i+1}</span><span>${esc(it[0])}</span><b>${fmt(it[1])} · ${fp(it[2])}</b><i style="width:${mx?it[1]/mx*100:0}%"></i></div>`).join('')||'<span class="nd">Sin registros</span>'}
+
+/* ============ Renderizado ============ */
+function refresh(){
+ S=compute();if(SEL!=null&&!S.coms.some(c=>c.i===SEL))SEL=null;
+ renderHead();renderKPIs();renderCls();renderCom();renderBar();renderMap();render3D();renderFat();renderAna();
+ tGen.set(Array.from(S.idx.subarray(0,S.t)));$('#nGen').textContent=`Mostrando ${fmt(S.t)} de ${fmt(DB.n)} registros con sus valores originales (sin modificar). Campos: ${DB.cols.join(', ')}.`;
+}
+function renderHead(){
+ $('#chips').innerHTML=[['Archivo',esc(DB.name)],['Periodo',DB.mn?DB.mn+' a '+DB.mx:ND],['Registros analizados',fmt(S.t)+' de '+fmt(DB.n)],
+  ['Información incompleta',fmt(DB.inc)+' ('+fp(pct(DB.inc,DB.n))+')'],['Líneas no leídas',fmt(DB.bad)]].map(c=>`<span class="chip">${c[0]}: <b>${c[1]}</b></span>`).join('')+
+  '<span class="chip" title="El archivo no trae identificador de accidente">Sin ID único: no se eliminaron duplicados</span>';
+ $('#fInfo').innerHTML='Universo filtrado: <b>'+fmt(S.t)+'</b> de '+fmt(DB.n)+' registros. Incompleto = comuna, barrio o lugar «sin información», o fallecidos no conocido.';
+}
+function renderKPIs(){
+ const c=S.coms[0],b=S.bars[0],V=DB.V,cl=[];V.cls.forEach((v,k)=>{if(v!=null&&S.cls[k]>0)cl.push([k,S.cls[k]])});cl.sort((a,b)=>b[1]-a[1]);
+ const clT=cl.reduce((s,x)=>s+x[1],0),K=[
+  ['Total de accidentes',fmt(S.t),'de '+fmt(DB.n)+' registros cargados',PAL[0]],
+  ['Accidentes con fallecidos',fmt(S.fc[1]),'hubo_muertos = SI',PAL[4]],
+  ['Personas fallecidas','No disponible','El JSON solo indica SI/NO por accidente, no cuenta personas',PAL[3]],
+  ['Sin fallecidos confirmados',fmt(S.fc[0]),'hubo_muertos = NO (cero registrados)',PAL[1]],
+  ['Comuna con más accidentes',c?esc(c.name):'No disponible',c?fmt(c.n)+' acc. · '+fp(c.share)+' del universo':'',PAL[2]],
+  ['Barrio con más accidentes',b?esc(b.name):'No disponible',b?esc(b.com)+' · '+fmt(b.n)+' acc. · '+fp(b.share):'',PAL[2]],
+  ['Tipo más frecuente',cl[0]?esc(txt(V.cls[cl[0][0]])):'No disponible',cl[0]?fmt(cl[0][1])+' acc. · '+fp(pct(cl[0][1],clT))+' de registros con tipo':'',PAL[5]],
+  ['% con fallecidos',fp(pct(S.fc[1],S.known)),fmt(S.fc[1])+' / '+fmt(S.known)+' con estado conocido (SI+NO)',PAL[4]]];
+ $('#kpis').innerHTML=K.map(k=>`<div class="card kpi" style="--c:${k[3]}"><small>${k[0]}</small><b>${k[1]}</b><em>${k[2]}</em></div>`).join('');
+}
+function renderCls(){
+ const V=DB.V,r=[];V.cls.forEach((v,k)=>{if(v!=null&&S.cls[k]>0)r.push([txt(v),S.cls[k]])});r.sort((a,b)=>b[1]-a[1]);
+ const vt=r.reduce((s,x)=>s+x[1],0);
+ $('#nCls').textContent=`Denominador: ${fmt(vt)} registros con tipo de accidente informado${S.t-vt?' ('+fmt(S.t-vt)+' sin tipo, excluidos del porcentaje)':''}. Categorías tal como aparecen en el JSON.`;
+ chart('chCls','bar',r.map(x=>x[0]),r.map(x=>x[1]),{total:vt});chart('chClsP','doughnut',r.map(x=>x[0]),r.map(x=>x[1]),{total:vt});
+ $('#rkCls').innerHTML=rankList(r.map(x=>[x[0],x[1],pct(x[1],vt)]),r[0]?r[0][1]:0);
+}
+function renderCom(){
+ const L=S.coms;$('#nCom').textContent=`Denominador del % de participación: ${fmt(S.t)} registros del universo filtrado. % fallecidos* = con fallecidos / registros con estado conocido (SI+NO) de la comuna. `+(S.unkCom?`${fmt(S.unkCom)} registros sin comuna identificada no se asignaron a ninguna comuna.`:'');
+ sizeW('chComW',L.length);chart('chCom','bar',L.map(c=>c.name),L.map(c=>c.n),{h:1,total:S.t,colors:L.map(c=>heat(c.n/(L[0].n||1)))});
+ const top=L.slice(0,8),rest=L.slice(8).reduce((s,c)=>s+c.n,0);
+ chart('chComP','doughnut',top.map(c=>c.name).concat(rest?['Otras '+(L.length-8)+' comunas (agrupadas)']:[]),top.map(c=>c.n).concat(rest?[rest]:[]),{total:S.t});
+ const R=L.filter(c=>c.rate!=null).sort((a,b)=>b.rate-a.rate);sizeW('chRateW',R.length);
+ chart('chRate','bar',R.map(c=>c.name),R.map(c=>c.rate),{h:1,pv:1,colors:R.map(c=>heat(c.rate/(R[0].rate||1)))});
+ tCom.set(L);
+}
+function renderBar(){
+ const bc=$('#bCom').value,rows=S.bars.filter(b=>bc===''||b.ci===+bc);
+ $('#nBar').textContent=`Denominador del %: ${fmt(S.t)} registros del universo filtrado. Los registros con barrio «sin información» (${fmt(S.t-S.bars.reduce((s,b)=>s+b.n,0))}) no se asignan a ningún barrio. El barrio se identifica por el par comuna-barrio.`;
+ const t=rows.slice(0,15);chart('chBar','bar',t.map(b=>b.name),t.map(b=>b.n),{h:1,total:S.t,colors:t.map(b=>heat(b.n/(t[0].n||1)))});
+ tBar.set(rows);
+}
+function detailHTML(c){
+ const bl=(S.brsBy.get(c.i)||[]).slice(0,8),NK=S.NK,V=DB.V,cl=[];
+ for(let k=0;k<NK;k++)if(V.cls[k]!=null&&S.comCls[c.i*NK+k]>0)cl.push([txt(V.cls[k]),S.comCls[c.i*NK+k]]);cl.sort((a,b)=>b[1]-a[1]);
+ const bt=(S.brsBy.get(c.i)||[]).reduce((s,b)=>s+b.n,0);
+ return `<h2>${esc(c.name)}</h2><p>Accidentes: <b>${fmt(c.n)}</b> (${fp(c.share)} del universo) · Rank ${c.rank} de ${S.coms.length}<br>Con fallecidos: <b>${fmt(c.f)}</b> (${fp(c.rate)} de ${fmt(c.k)} con estado conocido)</p>
+ <h3>Tipos de accidente</h3>${rankList(cl.slice(0,4).map(x=>[x[0],x[1],pct(x[1],c.n)]),cl[0]?cl[0][1]:0)}
+ <h3 style="margin-top:10px">Barrios identificados (top 8)</h3>${rankList(bl.map(b=>[b.name,b.n,pct(b.n,c.n)]),bl[0]?bl[0].n:0)}
+ <p class="note">${fmt(c.n-bt)} accidentes de esta comuna no tienen barrio identificado.</p>`;
+}
+function renderMap(){
+ const L=S.coms.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')),mx=S.coms[0]?S.coms[0].n:1;
+ $('#tiles').innerHTML=L.map(c=>`<div class="tile${c.i===SEL?' sel':''}" data-c="${c.i}" style="background:${heat(c.n/mx)}">${esc(c.name.replace('Corregimiento de ','Corr. '))}<b>${fmt(c.n)}</b>${fp(c.share)}</div>`).join('')||'<span class="nd">Sin registros</span>';
+ $('#tiles').onclick=e=>{const t=e.target.closest('.tile');if(t)select(+t.dataset.c)};
+ $('#lg0').textContent='1 acc.';$('#lg1').textContent=fmt(mx)+' acc. (máx. entre comunas)';
+ renderSel();
+}
+function select(c){SEL=SEL===c?null:c;renderSel();document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('sel',+t.dataset.c===SEL))}
+function renderSel(){
+ const c=S.coms.find(x=>x.i===SEL),h=c?detailHTML(c):'<p class="nd">Selecciona una comuna para ver su información estadística.</p>';
+ $('#mapInfo').innerHTML=h;$('#info3d').innerHTML=h;
+ if(T.bars)T.bars.forEach(m=>m.material.emissive.setHex(m.userData.c===SEL?0x555555:0));T.dirty=true;
+}
+function renderFat(){
+ const V=DB.V,fc=S.fc;
+ $('#nFat').textContent=`% = con fallecidos / registros con estado conocido (SI+NO) = ${fmt(S.known)}. «Cero fallecidos registrados» es un valor NO explícito; «desconocido» es un valor distinto de SI/NO; «no disponible» es un campo ausente o vacío. Ninguno se interpreta como cero fallecidos. No se cuentan personas: el JSON no lo permite.`;
+ $('#fatK').innerHTML=[['Con fallecidos',fc[1],PAL[4]],['Cero fallecidos registrados',fc[0],PAL[1]],['Estado desconocido',fc[2],PAL[2]],['Dato no disponible',fc[3],PAL[5]],['% con fallecidos',null,PAL[3]]].map(k=>`<div class="card kpi" style="--c:${k[2]}"><small>${k[0]}</small><b>${k[1]==null?fp(pct(fc[1],S.known)):fmt(k[1])}</b><em>${k[1]==null?fmt(fc[1])+' / '+fmt(S.known):fp(pct(k[1],S.t))+' del universo'}</em></div>`).join('');
+ const cm=S.coms.filter(c=>c.f>0).sort((a,b)=>b.f-a.f).slice(0,12);sizeW('chFC',12);
+ chart('chFC','bar',cm.map(c=>c.name),cm.map(c=>c.f),{h:1,total:fc[1],colors:cm.map(()=>PAL[4])});
+ const kl=[];V.cls.forEach((v,k)=>{if(S.clsF[k]>0)kl.push([txt(v),S.clsF[k]])});kl.sort((a,b)=>b[1]-a[1]);
+ chart('chFK','bar',kl.map(x=>x[0]),kl.map(x=>x[1]),{total:fc[1],colors:kl.map(()=>PAL[3])});
+ const bl=S.bars.filter(b=>b.f>0).sort((a,b)=>b.f-a.f).slice(0,10);
+ $('#rkFB').innerHTML=rankList(bl.map(b=>[b.name+' ('+b.com+')',b.f,pct(b.f,fc[1])]),bl[0]?bl[0].f:0);
+ $('#nFat').textContent+=fc[1]?'':' No hay accidentes con fallecidos en el universo filtrado.';
+}
+
+/* ============ 3D (Three.js, orbit propio) ============ */
+const T={dirty:true,p:0};
+function init3D(){
+ const el=$('#c3d');if(typeof THREE==='undefined'){el.innerHTML='<p class="nd" style="padding:20px">No se pudo cargar Three.js (requiere conexión a cdnjs.cloudflare.com).</p>';return false}
+ const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setClearColor(0x0a0f1d);el.appendChild(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,300);
+ sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(10,25,12);sc.add(dl);
+ sc.add(new THREE.GridHelper(60,40,0x2a3556,0x1a2340));
+ Object.assign(T,{r,sc,cam,el,g:new THREE.Group(),th:.7,ph:1.0,rad:28,ray:new THREE.Raycaster(),m:new THREE.Vector2(),geo:new THREE.BoxGeometry(1.5,1,1.5),bars:[]});sc.add(T.g);
+ const cv=r.domElement;let d=null;
+ const pick=(e,click)=>{const b=cv.getBoundingClientRect();T.m.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);T.ray.setFromCamera(T.m,cam);
+  const h=T.ray.intersectObjects(T.bars)[0],tip=$('#tip');
+  if(click&&h)select(h.object.userData.c);
+  if(h){const u=h.object.userData;tip.hidden=false;tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px';tip.textContent=u.name+': '+fmt(u.n)+' acc. ('+fp(u.share)+')'}else tip.hidden=true};
+ cv.onpointerdown=e=>{d={x:e.clientX,y:e.clientY,mv:0};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(d){const dx=e.clientX-d.x,dy=e.clientY-d.y;d.mv+=Math.abs(dx)+Math.abs(dy);d.x=e.clientX;d.y=e.clientY;T.th-=dx*.006;T.ph=Math.max(.15,Math.min(1.5,T.ph-dy*.006));T.dirty=true}else pick(e,false)};
+ cv.onpointerup=e=>{if(d&&d.mv<5)pick(e,true);d=null};cv.onpointerleave=()=>$('#tip').hidden=true;
+ cv.onwheel=e=>{e.preventDefault();T.rad=Math.max(8,Math.min(70,T.rad*(1+e.deltaY*.001)));T.dirty=true};
+ const rs=()=>{const w=el.clientWidth,h=el.clientHeight;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();T.dirty=true};rs();addEventListener('resize',rs);
+ (function loop(){requestAnimationFrame(loop);
+  if(T.p<1){T.p=Math.min(1,T.p+.035);const e=1-Math.pow(1-T.p,3);T.bars.forEach(m=>{m.scale.y=Math.max(.001,m.userData.h*e);m.position.y=m.scale.y/2});T.dirty=true}
+  if(!T.dirty)return;T.dirty=false;
+  cam.position.set(T.rad*Math.sin(T.ph)*Math.sin(T.th),T.rad*Math.cos(T.ph),T.rad*Math.sin(T.ph)*Math.cos(T.th));cam.lookAt(0,2,0);r.render(sc,cam)})();
+ return true;
+}
+function label(s){const c=document.createElement('canvas');c.width=320;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 28px system-ui';x.textAlign='center';x.fillText(s,160,40);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(5,1,1);return sp}
+function render3D(){
+ if(!T.r&&!init3D())return;
+ while(T.g.children.length){const o=T.g.children.pop();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}}
+ T.bars=[];const L=S.coms,mx=L[0]?L[0].n:1,cols=Math.ceil(Math.sqrt(L.length)),sp=3.2,off=(cols-1)*sp/2;
+ L.forEach((c,i)=>{const m=new THREE.Mesh(T.geo,new THREE.MeshStandardMaterial({color:new THREE.Color(heat(c.n/mx)),roughness:.5}));
+  m.position.set((i%cols)*sp-off,0,Math.floor(i/cols)*sp-off);
+  m.userData={c:c.i,name:c.name,n:c.n,share:c.share,h:Math.max(.15,c.n/mx*9)};T.g.add(m);T.bars.push(m);
+  const l=label(c.name.replace('Corregimiento de ','Corr. '));l.position.set(m.position.x,m.userData.h+1,m.position.z);T.g.add(l)});
+ T.p=0;T.dirty=true;T.th=T.th;
+}
+
+/* ============ Análisis automático por comuna ============ */
+function renderAna(){
+ const N=S.coms.length;if(!N){$('#ana').innerHTML='<p class="nd">Sin comunas identificadas en el universo filtrado.</p>';return}
+ const V=DB.V,NK=S.NK,gR=pct(S.fc[1],S.known),avg=S.idTot/N,fr=S.coms.slice().sort((a,b)=>b.f-a.f);
+ const gl=k=>pct(S.cls[k],S.t);
+ $('#ana').innerHTML=S.coms.map(c=>{
+  const bl=S.brsBy.get(c.i)||[],bt=bl.reduce((s,b)=>s+b.n,0),cl=[];
+  for(let k=0;k<NK;k++)if(V.cls[k]!=null&&S.comCls[c.i*NK+k]>0)cl.push([k,S.comCls[c.i*NK+k]]);cl.sort((a,b)=>b[1]-a[1]);
+  const P=[],H=[];
+  P.push(`${c.name} presenta ${fmt(c.n)} accidentes, equivalentes al ${fp(c.share)} del total de ${fmt(S.t)} registros analizados; ocupa la posición ${c.rank} de ${N} comunas identificadas. El promedio de las comunas identificadas es ${fmt(Math.round(avg))} accidentes, por lo que esta comuna registra ${(c.n/avg).toFixed(2).replace('.',',')} veces ese promedio.`);
+  P.push(bl.length?`El barrio con mayor cantidad de accidentes es ${bl[0].name}, con ${fmt(bl[0].n)} registros (${fp(pct(bl[0].n,c.n))} de la comuna). Barrios principales: ${bl.slice(0,3).map(b=>b.name+' ('+fmt(b.n)+')').join(', ')}.`:'No hay barrios identificados en los registros de esta comuna.');
+  P.push(cl.length?`La categoría más frecuente es «${txt(V.cls[cl[0][0]])}» con ${fmt(cl[0][1])} registros (${fp(pct(cl[0][1],c.n))}). `+(cl.length>1?'Le siguen '+cl.slice(1,3).map(x=>`«${txt(V.cls[x[0]])}» (${fmt(x[1])}; ${fp(pct(x[1],c.n))})`).join(' y ')+'.':''):'No hay tipo de accidente informado.');
+  P.push(`Se identifican ${fmt(c.f)} accidentes con fallecidos confirmados`+(c.k?`, ${fp(c.rate)} de los ${fmt(c.k)} registros con estado de fallecidos conocido (global del universo: ${fp(gR)}).`:'; no hay registros con estado conocido para calcular el porcentaje.'));
+  // Hallazgos con respaldo estadístico
+  if(bl.length&&bt>0)H.push(`El barrio principal concentra ${fp(pct(bl[0].n,c.n))} de los accidentes de la comuna; los ${Math.min(3,bl.length)} primeros barrios suman ${fp(pct(bl.slice(0,3).reduce((s,b)=>s+b.n,0),c.n))}.`);
+  if(cl.length){const d=pct(cl[0][1],c.n)-gl(cl[0][0]);if(Math.abs(d)>=5)H.push(`«${txt(V.cls[cl[0][0]])}» pesa ${fp(pct(cl[0][1],c.n))} en esta comuna frente a ${fp(gl(cl[0][0]))} en el universo (${d>0?'+':''}${d.toFixed(1).replace('.',',')} puntos porcentuales).`)}
+  if(c.rate!=null&&gR!=null){const d=c.rate-gR;H.push(`Su porcentaje de accidentes con fallecidos ${d>=0?'supera':'es inferior a'} el global en ${Math.abs(d).toFixed(1).replace('.',',')} puntos porcentuales`+(c.f<10||c.k<100?` (base pequeña: ${fmt(c.f)} casos; la diferencia no es concluyente)`:'')+'.');}
+  H.push(`Ocupa la posición ${fr.findIndex(x=>x.i===c.i)+1} de ${N} en cantidad absoluta de accidentes con fallecidos.`);
+  if(S.NY&&DB.has.yr){const y=[];for(let j=0;j<S.NY;j++)if(S.comYr[c.i*S.NY+j])y.push([V.yr[j],S.comYr[c.i*S.NY+j]]);y.sort((a,b)=>a[0]-b[0]);if(y.length)H.push('Registros por año (descriptivo, sin inferir tendencia): '+y.map(a=>txt(a[0])+': '+fmt(a[1])).join(' · ')+'.')}
+  const Q=[`${fmt(c.n-bt)} registros (${fp(pct(c.n-bt,c.n))}) no tienen barrio identificado.`];
+  if(c.n-c.k)Q.push(`${fmt(c.n-c.k)} registros tienen estado de fallecidos desconocido o no disponible y no entran en el porcentaje de fallecidos.`);
+  if(c.n<30)Q.push('Muestra pequeña (menos de 30 registros): los porcentajes son poco estables.');
+  return `<details><summary>${esc(c.name)}<span>${fmt(c.n)} acc. · ${fp(c.share)} · ${fmt(c.f)} con fallecidos</span></summary><div>${P.map(p=>'<p>'+esc(p)+'</p>').join('')}<h3>Hallazgos estadísticos</h3><ul>${H.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul><h3>Calidad y disponibilidad de datos</h3><ul>${Q.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul><p class="note">Un mayor número de registros no implica por sí solo mayor peligrosidad: el JSON no incluye población, tráfico ni longitud vial, ni causas de los accidentes.</p></div></details>`}).join('');
+}
+</script></body></html>
